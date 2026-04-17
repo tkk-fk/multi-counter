@@ -2,8 +2,11 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>マルチカウンター - 特別支援教材</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#2196F3">
+    <title>マルチカウンター </title>
     <style>
         :root {
             --bg-color: #f4f7f6;
@@ -12,6 +15,16 @@
             --warning-color: #FF9800; /* 注意のオレンジ（マイナス） */
             --danger-color: #F44336;  /* 赤（削除） */
             --card-bg: #ffffff;
+            --accent-blue: #2196F3;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            /* iOS Safariでのズーム抑止（入力欄用） */
+            -webkit-text-size-adjust: 100%;
         }
 
         body {
@@ -19,105 +32,119 @@
             background-color: var(--bg-color);
             color: var(--text-color);
             margin: 0;
-            padding: 20px;
+            padding: 16px;
+            padding-top: max(16px, env(safe-area-inset-top));
+            padding-bottom: max(16px, env(safe-area-inset-bottom));
             text-align: center;
+            /* 横スクロール防止 */
+            overflow-x: hidden;
         }
 
         h1 {
-            font-size: 2rem;
-            margin-bottom: 20px;
+            font-size: clamp(1.4rem, 4vw, 2rem);
+            margin: 8px 0 20px;
             color: #2c3e50;
         }
 
         /* 画面上部のコントロール */
         .top-controls {
-            margin-bottom: 30px;
+            margin-bottom: 24px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 15px;
+            gap: 12px;
         }
 
-        /* --- ここから追加：合計表示、リセット、サウンド --- */
+        /* 合計表示 */
         .total-display-container {
             background-color: #fff;
-            padding: 15px 40px;
+            padding: 12px 32px;
             border-radius: 12px;
             box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-            margin-bottom: 10px;
-            border: 3px solid #2196F3;
-            min-width: 200px;
+            border: 3px solid var(--accent-blue);
+            min-width: 180px;
+            width: 100%;
+            max-width: 320px;
         }
 
         .total-title {
-            font-size: 1.2rem;
+            font-size: clamp(0.95rem, 2.5vw, 1.2rem);
             color: #666;
-            margin-bottom: 5px;
+            margin-bottom: 4px;
         }
 
         .total-number {
-            font-size: 3.5rem;
+            font-size: clamp(2.5rem, 8vw, 3.5rem);
             font-weight: bold;
-            color: #2196F3;
+            color: var(--accent-blue);
             line-height: 1;
             font-variant-numeric: tabular-nums;
         }
 
         .action-buttons {
             display: flex;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
             justify-content: center;
+            width: 100%;
+        }
+
+        .btn-add-counter,
+        .btn-reset-all,
+        .btn-sound {
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 18px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.1s;
+            min-height: 44px; /* タッチ操作に最適な最小サイズ */
+            touch-action: manipulation;
+        }
+
+        .btn-add-counter {
+            background-color: var(--accent-blue);
+            font-size: 1.1rem;
+            padding: 14px 22px;
         }
 
         .btn-reset-all {
             background-color: #9E9E9E;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            padding: 10px 20px;
-            font-size: 1rem;
-            font-weight: bold;
-            cursor: pointer;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            transition: transform 0.1s;
         }
 
         .btn-sound {
             background-color: #673AB7;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            padding: 10px 20px;
-            font-size: 1rem;
-            font-weight: bold;
-            cursor: pointer;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            transition: transform 0.1s;
         }
         .btn-sound.off {
             background-color: #9E9E9E;
         }
 
-        .btn-reset-all:active, .btn-sound:active {
+        .btn-add-counter:active,
+        .btn-reset-all:active,
+        .btn-sound:active {
             transform: translateY(2px);
         }
 
-        /* --- カウンターの色選択 --- */
+        /* カウンターの色選択 */
         .color-palette {
             display: flex;
-            gap: 8px;
-            margin-bottom: 15px;
+            gap: 6px;
+            margin-bottom: 12px;
             justify-content: center;
+            flex-wrap: wrap;
         }
 
         .color-btn {
-            width: 24px;
-            height: 24px;
+            width: 32px;
+            height: 32px;
             border-radius: 50%;
             border: 2px solid transparent;
             cursor: pointer;
             transition: transform 0.1s;
+            touch-action: manipulation;
         }
         .color-btn:hover {
             transform: scale(1.1);
@@ -126,24 +153,33 @@
             border-color: #333;
             box-shadow: 0 0 0 2px white inset;
         }
-        /* --- ここまで追加 --- */
 
         .sort-controls {
             background-color: #e0e0e0;
-            padding: 10px 20px;
+            padding: 10px 16px;
             border-radius: 8px;
             display: flex;
             align-items: center;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 8px;
             justify-content: center;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .sort-controls label {
+            font-size: 0.95rem;
         }
 
         .sort-controls select {
-            padding: 8px;
-            font-size: 1rem;
+            padding: 10px;
+            font-size: 16px; /* iOSのズーム防止のため16px以上 */
             border-radius: 4px;
             border: 1px solid #ccc;
+            background: white;
+            min-height: 40px;
+            flex: 1;
+            min-width: 140px;
         }
 
         .btn-sort {
@@ -151,49 +187,33 @@
             color: white;
             border: none;
             border-radius: 4px;
-            padding: 8px 15px;
-            font-size: 1rem;
+            padding: 10px 16px;
+            font-size: 0.95rem;
             font-weight: bold;
             cursor: pointer;
             transition: background-color 0.2s;
+            min-height: 40px;
+            touch-action: manipulation;
         }
 
         .btn-sort:hover {
             background-color: #455A64;
         }
 
-        .btn-add-counter {
-            background-color: #2196F3;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            padding: 15px 30px;
-            font-size: 1.2rem;
-            font-weight: bold;
-            cursor: pointer;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            transition: transform 0.1s, box-shadow 0.1s;
-        }
-
-        .btn-add-counter:active {
-            transform: translateY(2px);
-            box-shadow: 0 2px 3px rgba(0,0,0,0.1);
-        }
-
-        /* カウンターを並べるコンテナ */
+        /* カウンターを並べるコンテナ（Grid化） */
         #counters-container {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+            max-width: 1400px;
+            margin: 0 auto;
         }
 
         /* カウンターカードのデザイン */
         .counter-card {
             background-color: var(--card-bg);
             border-radius: 16px;
-            padding: 25px 20px;
-            width: 280px;
+            padding: 20px 16px;
             box-shadow: 0 6px 12px rgba(0,0,0,0.08);
             display: flex;
             flex-direction: column;
@@ -203,50 +223,57 @@
 
         /* タイトル入力欄 */
         .counter-title {
-            font-size: 1.4rem;
+            font-size: 1.3rem;
             font-weight: bold;
-            width: 90%;
+            width: 100%;
             text-align: center;
             border: 2px solid transparent;
             border-bottom: 2px solid #e0e0e0;
-            padding: 5px;
-            margin-bottom: 15px;
+            padding: 6px;
+            margin-bottom: 12px;
             background: transparent;
             transition: border-color 0.3s;
+            /* iOSでズームされるのを防ぐため16px以上 */
+            font-size: 16px;
+            font-weight: bold;
         }
 
         .counter-title:focus {
             outline: none;
-            border-bottom: 2px solid #2196F3;
-            background: #f9f9f9;
+            border-bottom: 2px solid var(--accent-blue);
+            background: rgba(255,255,255,0.7);
         }
 
         /* 数字の表示 */
         .count-display {
-            font-size: 5rem;
+            font-size: clamp(4rem, 12vw, 5rem);
             font-weight: bold;
             line-height: 1;
-            margin: 20px 0;
+            margin: 16px 0;
             color: #2c3e50;
             font-variant-numeric: tabular-nums;
+            user-select: none;
+            -webkit-user-select: none;
         }
 
         /* プラス・マイナスボタンの領域 */
         .counter-controls {
             display: flex;
-            justify-content: space-between;
+            justify-content: space-around;
             align-items: center;
             width: 100%;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
+            gap: 12px;
         }
 
         button {
             cursor: pointer;
             border: none;
             touch-action: manipulation; /* スマホでのダブルタップズーム防止 */
+            -webkit-tap-highlight-color: transparent;
         }
 
-        /* マイナスボタン（少し小さめ） */
+        /* マイナスボタン */
         .btn-minus {
             background-color: var(--warning-color);
             color: white;
@@ -257,6 +284,11 @@
             font-weight: bold;
             box-shadow: 0 4px 6px rgba(0,0,0,0.15);
             transition: transform 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            line-height: 1;
         }
 
         /* プラスボタン（大きく、目立たせる） */
@@ -270,6 +302,11 @@
             font-weight: bold;
             box-shadow: 0 4px 6px rgba(0,0,0,0.15);
             transition: transform 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            line-height: 1;
         }
 
         .btn-minus:active, .btn-plus:active {
@@ -280,13 +317,14 @@
         .btn-delete {
             background-color: transparent;
             color: var(--danger-color);
-            font-size: 1rem;
+            font-size: 0.95rem;
             font-weight: bold;
             padding: 10px 20px;
             border: 2px solid var(--danger-color);
             border-radius: 8px;
             width: 100%;
             transition: background-color 0.2s, color 0.2s;
+            min-height: 44px;
         }
 
         .btn-delete:hover {
@@ -294,6 +332,119 @@
             color: white;
         }
 
+        /* ==========================================
+           レスポンシブ対応
+           ========================================== */
+
+        /* スマホ（〜599px） */
+        @media (max-width: 599px) {
+            body {
+                padding: 12px;
+            }
+
+            #counters-container {
+                grid-template-columns: 1fr; /* 1列 */
+                gap: 12px;
+            }
+
+            .counter-card {
+                padding: 18px 14px;
+            }
+
+            /* プラス・マイナスボタンを少し大きめに（子どもの指でも押しやすく） */
+            .btn-plus {
+                width: 96px;
+                height: 96px;
+                font-size: 3.8rem;
+            }
+
+            .btn-minus {
+                width: 72px;
+                height: 72px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                width: 100%;
+                max-width: 320px;
+            }
+
+            .action-buttons button {
+                width: 100%;
+            }
+
+            .sort-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .sort-controls label {
+                text-align: left;
+            }
+        }
+
+        /* タブレット（600px〜1023px） */
+        @media (min-width: 600px) and (max-width: 1023px) {
+            #counters-container {
+                grid-template-columns: repeat(2, 1fr); /* 2列固定 */
+                gap: 20px;
+                max-width: 800px;
+            }
+
+            .btn-plus {
+                width: 100px;
+                height: 100px;
+                font-size: 4rem;
+            }
+
+            .btn-minus {
+                width: 76px;
+                height: 76px;
+                font-size: 2.8rem;
+            }
+        }
+
+        /* PC（1024px〜） */
+        @media (min-width: 1024px) {
+            body {
+                padding: 24px;
+            }
+
+            #counters-container {
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+                gap: 24px;
+            }
+        }
+
+        /* 横向き（ランドスケープ）のスマホ用調整 */
+        @media (max-height: 500px) and (orientation: landscape) {
+            h1 {
+                margin: 4px 0 12px;
+                font-size: 1.3rem;
+            }
+
+            .top-controls {
+                margin-bottom: 16px;
+            }
+
+            .total-display-container {
+                padding: 8px 24px;
+            }
+
+            .total-number {
+                font-size: 2rem;
+            }
+
+            #counters-container {
+                grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            }
+        }
+
+        /* ダークモード対応（任意で） */
+        @media (prefers-color-scheme: dark) {
+            /* ライトモードを維持しつつ、子ども向けに明るい背景を保つ */
+            /* 特別支援教室では明るい色の方が見やすいため意図的に軽めに留める */
+        }
     </style>
 </head>
 <body>
@@ -461,29 +612,24 @@
             
             switch (sortType) {
                 case 'count-desc':
-                    // カウントが多い順
                     counters.sort((a, b) => b.count - a.count);
                     break;
                 case 'count-asc':
-                    // カウントが少ない順
                     counters.sort((a, b) => a.count - b.count);
                     break;
                 case 'title-asc':
-                    // 名前（昇順）
                     counters.sort((a, b) => a.title.localeCompare(b.title, 'ja'));
                     break;
                 case 'title-desc':
-                    // 名前（降順）
                     counters.sort((a, b) => b.title.localeCompare(a.title, 'ja'));
                     break;
                 case 'created':
                 default:
-                    // 追加順
                     counters.sort((a, b) => a.createdAt - b.createdAt);
                     break;
             }
             renderCounters();
-            saveData(); // 並び順を適用した状態で全体を更新
+            saveData();
         }
 
         // カウンターの色を変更する処理
@@ -491,7 +637,7 @@
             const counter = counters.find(c => c.id === id);
             if (counter) {
                 counter.color = color;
-                renderCounters(); // 色変更を反映
+                renderCounters();
                 saveData();
             }
         }
@@ -500,13 +646,11 @@
         function updateCount(id, delta) {
             const counterIndex = counters.findIndex(c => c.id === id);
             if (counterIndex !== -1) {
-                // 新しい値を計算（0未満にはならないように制限）
                 let newCount = counters[counterIndex].count + delta;
                 if (newCount < 0) {
-                    newCount = 0; // マイナスを許可する場合はこのif文を削除してください
+                    newCount = 0;
                 }
                 
-                // 値が変わった時だけ音を鳴らして保存
                 if (counters[counterIndex].count !== newCount) {
                     counters[counterIndex].count = newCount;
                     document.getElementById(`count-display-${id}`).innerText = newCount;
@@ -530,12 +674,18 @@
 
         // カウンターを削除する処理
         function deleteCounter(id) {
-            // 確認ダイアログを表示（誤削除防止）
             if(confirm('このカウンターを削除してもよろしいですか？')) {
                 counters = counters.filter(c => c.id !== id);
                 renderCounters();
                 saveData();
             }
+        }
+
+        // HTMLエスケープ関数（title属性のXSS防止）
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
         }
 
         // 画面にカウンターを描画する処理
@@ -548,7 +698,7 @@
                 const card = document.createElement('div');
                 card.className = 'counter-card';
                 card.id = counter.id;
-                card.style.backgroundColor = counter.color || cardColors[0]; // 背景色を適用
+                card.style.backgroundColor = counter.color || cardColors[0];
 
                 // カラーパレットのHTML生成
                 let paletteHtml = '<div class="color-palette">';
@@ -561,7 +711,7 @@
                 // HTMLの組み立て
                 card.innerHTML = `
                     ${paletteHtml}
-                    <input type="text" class="counter-title" value="${counter.title}" 
+                    <input type="text" class="counter-title" value="${escapeHtml(counter.title)}" 
                            onchange="updateTitle('${counter.id}', this.value)" 
                            placeholder="名前を入力">
                     
