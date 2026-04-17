@@ -6,7 +6,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#2196F3">
-    <title>マルチカウンター </title>
+    <title>マルチカウンター - 特別支援教材</title>
     <style>
         :root {
             --bg-color: #f4f7f6;
@@ -91,7 +91,9 @@
 
         .btn-add-counter,
         .btn-reset-all,
-        .btn-sound {
+        .btn-sound,
+        .btn-export,
+        .btn-copy {
             color: white;
             border: none;
             border-radius: 8px;
@@ -103,6 +105,43 @@
             transition: transform 0.1s;
             min-height: 44px; /* タッチ操作に最適な最小サイズ */
             touch-action: manipulation;
+        }
+
+        .btn-export {
+            background-color: #00897B; /* ティール */
+        }
+
+        .btn-copy {
+            background-color: #FB8C00; /* オレンジ */
+        }
+
+        .btn-export:active,
+        .btn-copy:active {
+            transform: translateY(2px);
+        }
+
+        /* コピー成功時のフィードバック表示 */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background-color: rgba(0, 0, 0, 0.85);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s, transform 0.3s;
+            pointer-events: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
         }
 
         .btn-add-counter {
@@ -461,6 +500,8 @@
         <!-- アクションボタン群 -->
         <div class="action-buttons">
             <button class="btn-add-counter" onclick="addCounter()">＋ 新しいカウンターを追加</button>
+            <button class="btn-export" onclick="exportCSV()">📊 CSVダウンロード</button>
+            <button class="btn-copy" onclick="copyToClipboard()">📋 クリップボードにコピー</button>
             <button class="btn-reset-all" onclick="resetAllCounters()">すべて 0 にする</button>
             <button id="btn-sound-toggle" class="btn-sound" onclick="toggleSound()">🔊 音: ON</button>
         </div>
@@ -481,6 +522,9 @@
     <div id="counters-container">
         <!-- ここにカウンターが追加されます -->
     </div>
+
+    <!-- 通知用トースト -->
+    <div id="toast" class="toast"></div>
 
     <script>
         // カウンターの状態を管理する配列
@@ -686,6 +730,136 @@
             const div = document.createElement('div');
             div.textContent = text;
             return div.innerHTML;
+        }
+
+        // --- 日付フォーマット処理 ---
+        function formatDate(timestamp) {
+            const d = new Date(timestamp);
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mi = String(d.getMinutes()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd} ${hh}:${mi}`;
+        }
+
+        function formatDateForFilename() {
+            const d = new Date();
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mi = String(d.getMinutes()).padStart(2, '0');
+            return `${yyyy}${mm}${dd}_${hh}${mi}`;
+        }
+
+        // --- トースト通知表示 ---
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // --- CSVの1フィールドをエスケープ ---
+        function escapeCSVField(value) {
+            const str = String(value);
+            // カンマ・ダブルクォート・改行を含む場合はダブルクォートで囲む
+            if (/[",\n\r]/.test(str)) {
+                return '"' + str.replace(/"/g, '""') + '"';
+            }
+            return str;
+        }
+
+        // --- カウンターデータを行配列に変換 ---
+        function buildDataRows() {
+            const header = ['項目名', 'カウント', '作成日時'];
+            const rows = [header];
+            let total = 0;
+            counters.forEach(c => {
+                rows.push([c.title, c.count, formatDate(c.createdAt)]);
+                total += c.count;
+            });
+            // 空行を1行挟んで合計行
+            rows.push(['', '', '']);
+            rows.push(['合計', total, `出力日時: ${formatDate(Date.now())}`]);
+            return rows;
+        }
+
+        // --- CSVダウンロード処理 ---
+        function exportCSV() {
+            if (counters.length === 0) {
+                showToast('カウンターがありません');
+                return;
+            }
+
+            const rows = buildDataRows();
+            const csvContent = rows.map(row => row.map(escapeCSVField).join(',')).join('\r\n');
+            
+            // ExcelでUTF-8を正しく認識させるためBOM付き
+            const bom = '\uFEFF';
+            const blob = new Blob([bom + csvContent], { type: 'text/csv;charset=utf-8;' });
+            
+            const filename = `counter-data_${formatDateForFilename()}.csv`;
+            
+            // ダウンロード処理（モバイル対応）
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            // メモリ解放
+            setTimeout(() => URL.revokeObjectURL(url), 100);
+
+            showToast('📥 CSVをダウンロードしました');
+        }
+
+        // --- クリップボードへコピー（TSV形式：スプレッドシート直接貼り付け用） ---
+        async function copyToClipboard() {
+            if (counters.length === 0) {
+                showToast('カウンターがありません');
+                return;
+            }
+
+            const rows = buildDataRows();
+            // TSV形式（タブ区切り）にするとExcel/Googleスプレッドシートにセル単位で貼り付けられる
+            const tsvContent = rows.map(row => row.join('\t')).join('\n');
+
+            try {
+                // モダンブラウザ用 Clipboard API
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(tsvContent);
+                    showToast('📋 コピーしました（そのまま貼り付けOK）');
+                } else {
+                    // フォールバック（古いブラウザ・HTTP環境用）
+                    fallbackCopy(tsvContent);
+                }
+            } catch (err) {
+                console.error('Clipboard copy failed:', err);
+                fallbackCopy(tsvContent);
+            }
+        }
+
+        // --- クリップボードコピーのフォールバック処理 ---
+        function fallbackCopy(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('📋 コピーしました（そのまま貼り付けOK）');
+            } catch (err) {
+                showToast('⚠️ コピーに失敗しました');
+            }
+            document.body.removeChild(textarea);
         }
 
         // 画面にカウンターを描画する処理
