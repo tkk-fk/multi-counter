@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>マルチカウンター - 特別支援教材</title>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-color: #333333;
+            --primary-color: #4CAF50; /* 優しい緑（プラス） */
+            --warning-color: #FF9800; /* 注意のオレンジ（マイナス） */
+            --danger-color: #F44336;  /* 赤（削除） */
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        /* 画面上部のコントロール */
+        .top-controls {
+            margin-bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* --- ここから追加：合計表示、リセット、サウンド --- */
+        .total-display-container {
+            background-color: #fff;
+            padding: 15px 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            margin-bottom: 10px;
+            border: 3px solid #2196F3;
+            min-width: 200px;
+        }
+
+        .total-title {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .total-number {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #2196F3;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn-reset-all {
+            background-color: #9E9E9E;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.1s;
+        }
+
+        .btn-sound {
+            background-color: #673AB7;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.1s;
+        }
+        .btn-sound.off {
+            background-color: #9E9E9E;
+        }
+
+        .btn-reset-all:active, .btn-sound:active {
+            transform: translateY(2px);
+        }
+
+        /* --- カウンターの色選択 --- */
+        .color-palette {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            justify-content: center;
+        }
+
+        .color-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .color-btn:hover {
+            transform: scale(1.1);
+        }
+        .color-btn.selected {
+            border-color: #333;
+            box-shadow: 0 0 0 2px white inset;
+        }
+        /* --- ここまで追加 --- */
+
+        .sort-controls {
+            background-color: #e0e0e0;
+            padding: 10px 20px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .sort-controls select {
+            padding: 8px;
+            font-size: 1rem;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+
+        .btn-sort {
+            background-color: #607D8B;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 15px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-sort:hover {
+            background-color: #455A64;
+        }
+
+        .btn-add-counter {
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        .btn-add-counter:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 3px rgba(0,0,0,0.1);
+        }
+
+        /* カウンターを並べるコンテナ */
+        #counters-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        /* カウンターカードのデザイン */
+        .counter-card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 25px 20px;
+            width: 280px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        /* タイトル入力欄 */
+        .counter-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            width: 90%;
+            text-align: center;
+            border: 2px solid transparent;
+            border-bottom: 2px solid #e0e0e0;
+            padding: 5px;
+            margin-bottom: 15px;
+            background: transparent;
+            transition: border-color 0.3s;
+        }
+
+        .counter-title:focus {
+            outline: none;
+            border-bottom: 2px solid #2196F3;
+            background: #f9f9f9;
+        }
+
+        /* 数字の表示 */
+        .count-display {
+            font-size: 5rem;
+            font-weight: bold;
+            line-height: 1;
+            margin: 20px 0;
+            color: #2c3e50;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* プラス・マイナスボタンの領域 */
+        .counter-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            touch-action: manipulation; /* スマホでのダブルタップズーム防止 */
+        }
+
+        /* マイナスボタン（少し小さめ） */
+        .btn-minus {
+            background-color: var(--warning-color);
+            color: white;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            font-size: 2.5rem;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+            transition: transform 0.1s;
+        }
+
+        /* プラスボタン（大きく、目立たせる） */
+        .btn-plus {
+            background-color: var(--primary-color);
+            color: white;
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            font-size: 3.5rem;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+            transition: transform 0.1s;
+        }
+
+        .btn-minus:active, .btn-plus:active {
+            transform: scale(0.92);
+        }
+
+        /* 削除ボタン */
+        .btn-delete {
+            background-color: transparent;
+            color: var(--danger-color);
+            font-size: 1rem;
+            font-weight: bold;
+            padding: 10px 20px;
+            border: 2px solid var(--danger-color);
+            border-radius: 8px;
+            width: 100%;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .btn-delete:hover {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>マルチカウンター</h1>
+    
+    <div class="top-controls">
+        <!-- 合計表示 -->
+        <div class="total-display-container">
+            <div class="total-title">みんなの合計</div>
+            <div class="total-number" id="total-count-display">0</div>
+        </div>
+
+        <!-- アクションボタン群 -->
+        <div class="action-buttons">
+            <button class="btn-add-counter" onclick="addCounter()">＋ 新しいカウンターを追加</button>
+            <button class="btn-reset-all" onclick="resetAllCounters()">すべて 0 にする</button>
+            <button id="btn-sound-toggle" class="btn-sound" onclick="toggleSound()">🔊 音: ON</button>
+        </div>
+        
+        <div class="sort-controls">
+            <label for="sort-select">並び替え：</label>
+            <select id="sort-select">
+                <option value="created">追加順</option>
+                <option value="count-desc">カウントが多い順</option>
+                <option value="count-asc">カウントが少ない順</option>
+                <option value="title-asc">名前（あ→ん）</option>
+                <option value="title-desc">名前（ん→あ）</option>
+            </select>
+            <button class="btn-sort" onclick="applySort()">並び替える</button>
+        </div>
+    </div>
+
+    <div id="counters-container">
+        <!-- ここにカウンターが追加されます -->
+    </div>
+
+    <script>
+        // カウンターの状態を管理する配列
+        let counters = [];
+
+        // 音の設定と色リスト
+        let isSoundOn = true;
+        let audioCtx = null; 
+        const cardColors = ['#ffffff', '#ffebee', '#e3f2fd', '#e8f5e9', '#fffde7', '#f3e5f5'];
+
+        // 初期状態でデータ読み込み
+        window.onload = () => {
+            loadData();
+        };
+
+        // --- データ保存・読み込み処理（ローカルストレージ） ---
+        function saveData() {
+            localStorage.setItem('multiCountersData', JSON.stringify(counters));
+            localStorage.setItem('multiCountersSound', isSoundOn);
+            updateTotalCount();
+        }
+
+        function loadData() {
+            const savedData = localStorage.getItem('multiCountersData');
+            const savedSound = localStorage.getItem('multiCountersSound');
+
+            if (savedSound !== null) {
+                isSoundOn = savedSound === 'true';
+                updateSoundButtonUI();
+            }
+
+            if (savedData) {
+                counters = JSON.parse(savedData);
+                // 古いデータに新しいプロパティがない場合の補完
+                counters.forEach(c => {
+                    if (!c.color) c.color = cardColors[0];
+                    if (!c.createdAt) c.createdAt = Date.now();
+                });
+                applySort(); 
+            } else {
+                addCounter(); // データがない場合は1つ追加
+            }
+        }
+
+        // --- 全体の合計値の計算と表示 ---
+        function updateTotalCount() {
+            const total = counters.reduce((sum, counter) => sum + counter.count, 0);
+            document.getElementById('total-count-display').innerText = total;
+        }
+
+        // --- 効果音の処理（Web Audio API） ---
+        function toggleSound() {
+            isSoundOn = !isSoundOn;
+            updateSoundButtonUI();
+            saveData();
+            if (isSoundOn) playSound('plus'); // ONにした時のテスト音
+        }
+
+        function updateSoundButtonUI() {
+            const btn = document.getElementById('btn-sound-toggle');
+            if (isSoundOn) {
+                btn.className = 'btn-sound';
+                btn.innerText = '🔊 音: ON';
+            } else {
+                btn.className = 'btn-sound off';
+                btn.innerText = '🔇 音: OFF';
+            }
+        }
+
+        function playSound(type) {
+            if (!isSoundOn) return;
+            // ユーザー操作時にAudioContextを初期化・再開
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            if (type === 'plus') {
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(880, audioCtx.currentTime); // 高い音
+            } else if (type === 'minus') {
+                oscillator.type = 'triangle';
+                oscillator.frequency.setValueAtTime(440, audioCtx.currentTime); // 低い音
+            }
+
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+            
+            oscillator.start(audioCtx.currentTime);
+            oscillator.stop(audioCtx.currentTime + 0.1);
+        }
+
+        // --- すべて0にリセット ---
+        function resetAllCounters() {
+            if (counters.length === 0) return;
+            if (confirm('すべてのカウンターの数字を「0」に戻しますか？')) {
+                counters.forEach(c => c.count = 0);
+                renderCounters();
+                saveData();
+            }
+        }
+
+        // 一意のIDを生成する関数
+        function generateId() {
+            return 'counter_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        // 新しいカウンターを追加する処理
+        function addCounter() {
+            const newCounter = {
+                id: generateId(),
+                title: `項目 ${counters.length + 1}`,
+                count: 0,
+                createdAt: Date.now(), // ソート用に作成日時を記録
+                color: cardColors[0] // デフォルト色
+            };
+            counters.push(newCounter);
+            applySort(); // 追加時に現在のソート状態を適用して描画
+            saveData();
+        }
+
+        // 並び替え処理
+        function applySort() {
+            const sortType = document.getElementById('sort-select').value;
+            
+            switch (sortType) {
+                case 'count-desc':
+                    // カウントが多い順
+                    counters.sort((a, b) => b.count - a.count);
+                    break;
+                case 'count-asc':
+                    // カウントが少ない順
+                    counters.sort((a, b) => a.count - b.count);
+                    break;
+                case 'title-asc':
+                    // 名前（昇順）
+                    counters.sort((a, b) => a.title.localeCompare(b.title, 'ja'));
+                    break;
+                case 'title-desc':
+                    // 名前（降順）
+                    counters.sort((a, b) => b.title.localeCompare(a.title, 'ja'));
+                    break;
+                case 'created':
+                default:
+                    // 追加順
+                    counters.sort((a, b) => a.createdAt - b.createdAt);
+                    break;
+            }
+            renderCounters();
+            saveData(); // 並び順を適用した状態で全体を更新
+        }
+
+        // カウンターの色を変更する処理
+        function updateColor(id, color) {
+            const counter = counters.find(c => c.id === id);
+            if (counter) {
+                counter.color = color;
+                renderCounters(); // 色変更を反映
+                saveData();
+            }
+        }
+
+        // カウンターの数値を更新する処理
+        function updateCount(id, delta) {
+            const counterIndex = counters.findIndex(c => c.id === id);
+            if (counterIndex !== -1) {
+                // 新しい値を計算（0未満にはならないように制限）
+                let newCount = counters[counterIndex].count + delta;
+                if (newCount < 0) {
+                    newCount = 0; // マイナスを許可する場合はこのif文を削除してください
+                }
+                
+                // 値が変わった時だけ音を鳴らして保存
+                if (counters[counterIndex].count !== newCount) {
+                    counters[counterIndex].count = newCount;
+                    document.getElementById(`count-display-${id}`).innerText = newCount;
+                    
+                    if (delta > 0) playSound('plus');
+                    else playSound('minus');
+                    
+                    saveData();
+                }
+            }
+        }
+
+        // タイトルが変更されたときにデータを更新する処理
+        function updateTitle(id, newTitle) {
+            const counter = counters.find(c => c.id === id);
+            if (counter) {
+                counter.title = newTitle;
+                saveData();
+            }
+        }
+
+        // カウンターを削除する処理
+        function deleteCounter(id) {
+            // 確認ダイアログを表示（誤削除防止）
+            if(confirm('このカウンターを削除してもよろしいですか？')) {
+                counters = counters.filter(c => c.id !== id);
+                renderCounters();
+                saveData();
+            }
+        }
+
+        // 画面にカウンターを描画する処理
+        function renderCounters() {
+            const container = document.getElementById('counters-container');
+            container.innerHTML = ''; // 一旦クリア
+
+            counters.forEach(counter => {
+                // カード要素の作成
+                const card = document.createElement('div');
+                card.className = 'counter-card';
+                card.id = counter.id;
+                card.style.backgroundColor = counter.color || cardColors[0]; // 背景色を適用
+
+                // カラーパレットのHTML生成
+                let paletteHtml = '<div class="color-palette">';
+                cardColors.forEach(color => {
+                    const isSelected = counter.color === color ? 'selected' : '';
+                    paletteHtml += `<div class="color-btn ${isSelected}" style="background-color: ${color}; border-color: ${color === '#ffffff' ? '#ccc' : color};" onclick="updateColor('${counter.id}', '${color}')" title="色を変更"></div>`;
+                });
+                paletteHtml += '</div>';
+
+                // HTMLの組み立て
+                card.innerHTML = `
+                    ${paletteHtml}
+                    <input type="text" class="counter-title" value="${counter.title}" 
+                           onchange="updateTitle('${counter.id}', this.value)" 
+                           placeholder="名前を入力">
+                    
+                    <div class="count-display" id="count-display-${counter.id}">
+                        ${counter.count}
+                    </div>
+                    
+                    <div class="counter-controls">
+                        <button class="btn-minus" onclick="updateCount('${counter.id}', -1)" aria-label="減らす">－</button>
+                        <button class="btn-plus" onclick="updateCount('${counter.id}', 1)" aria-label="増やす">＋</button>
+                    </div>
+                    
+                    <button class="btn-delete" onclick="deleteCounter('${counter.id}')">削除する</button>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>
