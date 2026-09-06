@@ -6,14 +6,16 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#2196F3">
+
     <title>マルチカウンター - 特別支援教材</title>
+
     <style>
         :root {
             --bg-color: #f4f7f6;
             --text-color: #333333;
-            --primary-color: #4CAF50; /* 優しい緑（プラス） */
-            --warning-color: #FF9800; /* 注意のオレンジ（マイナス） */
-            --danger-color: #F44336;  /* 赤（削除） */
+            --primary-color: #4CAF50;
+            --warning-color: #FF9800;
+            --danger-color: #F44336;
             --card-bg: #ffffff;
             --accent-blue: #2196F3;
         }
@@ -23,20 +25,28 @@
         }
 
         html {
-            /* iOS Safariでのズーム抑止（入力欄用） */
             -webkit-text-size-adjust: 100%;
         }
 
         body {
-            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            font-family:
+                'Helvetica Neue',
+                Arial,
+                'Hiragino Kaku Gothic ProN',
+                'Hiragino Sans',
+                Meiryo,
+                sans-serif;
+
             background-color: var(--bg-color);
             color: var(--text-color);
+
             margin: 0;
             padding: 16px;
+
             padding-top: max(16px, env(safe-area-inset-top));
             padding-bottom: max(16px, env(safe-area-inset-bottom));
+
             text-align: center;
-            /* 横スクロール防止 */
             overflow-x: hidden;
         }
 
@@ -46,22 +56,28 @@
             color: #2c3e50;
         }
 
-        /* 画面上部のコントロール */
         .top-controls {
             margin-bottom: 24px;
+
             display: flex;
             flex-direction: column;
             align-items: center;
+
             gap: 12px;
         }
 
         /* 合計表示 */
         .total-display-container {
             background-color: #fff;
+
             padding: 12px 32px;
+
             border-radius: 12px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+
             border: 3px solid var(--accent-blue);
+
             min-width: 180px;
             width: 100%;
             max-width: 320px;
@@ -76,132 +92,145 @@
         .total-number {
             font-size: clamp(2.5rem, 8vw, 3.5rem);
             font-weight: bold;
+
             color: var(--accent-blue);
+
             line-height: 1;
+
             font-variant-numeric: tabular-nums;
         }
 
+        /* 上部ボタン */
         .action-buttons {
             display: flex;
             gap: 8px;
+
             flex-wrap: wrap;
             justify-content: center;
+
             width: 100%;
         }
 
         .btn-add-counter,
         .btn-reset-all,
+        .btn-clear-all,
         .btn-sound,
-        .btn-export,
-        .btn-copy {
+        .btn-export {
             color: white;
+
             border: none;
             border-radius: 8px;
+
             padding: 12px 18px;
+
             font-size: 1rem;
             font-weight: bold;
+
             cursor: pointer;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+
             transition: transform 0.1s;
-            min-height: 44px; /* タッチ操作に最適な最小サイズ */
+
+            min-height: 44px;
+
             touch-action: manipulation;
-        }
-
-        .btn-export {
-            background-color: #00897B; /* ティール */
-        }
-
-        .btn-copy {
-            background-color: #FB8C00; /* オレンジ */
-        }
-
-        .btn-export:active,
-        .btn-copy:active {
-            transform: translateY(2px);
-        }
-
-        /* コピー成功時のフィードバック表示 */
-        .toast {
-            position: fixed;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%) translateY(100px);
-            background-color: rgba(0, 0, 0, 0.85);
-            color: white;
-            padding: 14px 28px;
-            border-radius: 30px;
-            font-size: 1rem;
-            font-weight: bold;
-            z-index: 1000;
-            opacity: 0;
-            transition: opacity 0.3s, transform 0.3s;
-            pointer-events: none;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-        }
-
-        .toast.show {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
         }
 
         .btn-add-counter {
             background-color: var(--accent-blue);
             font-size: 1.1rem;
+
             padding: 14px 22px;
         }
 
+        .btn-export {
+            background-color: #00897B;
+        }
+
         .btn-reset-all {
-            background-color: #9E9E9E;
+            background-color: #757575;
+        }
+
+        .btn-clear-all {
+            background-color: var(--danger-color);
         }
 
         .btn-sound {
             background-color: #673AB7;
         }
+
         .btn-sound.off {
             background-color: #9E9E9E;
         }
 
         .btn-add-counter:active,
+        .btn-export:active,
         .btn-reset-all:active,
+        .btn-clear-all:active,
         .btn-sound:active {
             transform: translateY(2px);
         }
 
-        /* カウンターの色選択 */
-        .color-palette {
-            display: flex;
-            gap: 6px;
-            margin-bottom: 12px;
-            justify-content: center;
-            flex-wrap: wrap;
+        /* トースト通知 */
+        .toast {
+            position: fixed;
+
+            bottom: 30px;
+            left: 50%;
+
+            transform:
+                translateX(-50%)
+                translateY(100px);
+
+            background-color: rgba(0, 0, 0, 0.85);
+            color: white;
+
+            padding: 14px 28px;
+
+            border-radius: 30px;
+
+            font-size: 1rem;
+            font-weight: bold;
+
+            z-index: 1000;
+
+            opacity: 0;
+
+            transition:
+                opacity 0.3s,
+                transform 0.3s;
+
+            pointer-events: none;
+
+            box-shadow:
+                0 4px 12px rgba(0, 0, 0, 0.3);
         }
 
-        .color-btn {
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            border: 2px solid transparent;
-            cursor: pointer;
-            transition: transform 0.1s;
-            touch-action: manipulation;
-        }
-        .color-btn:hover {
-            transform: scale(1.1);
-        }
-        .color-btn.selected {
-            border-color: #333;
-            box-shadow: 0 0 0 2px white inset;
+        .toast.show {
+            opacity: 1;
+
+            transform:
+                translateX(-50%)
+                translateY(0);
         }
 
+        /* 並べ替え */
         .sort-controls {
             background-color: #e0e0e0;
+
             padding: 10px 16px;
+
             border-radius: 8px;
+
             display: flex;
             align-items: center;
             flex-wrap: wrap;
+
             gap: 8px;
+
             justify-content: center;
+
             width: 100%;
             max-width: 500px;
         }
@@ -212,26 +241,37 @@
 
         .sort-controls select {
             padding: 10px;
-            font-size: 16px; /* iOSのズーム防止のため16px以上 */
+
+            font-size: 16px;
+
             border-radius: 4px;
             border: 1px solid #ccc;
+
             background: white;
+
             min-height: 40px;
+
             flex: 1;
+
             min-width: 140px;
         }
 
         .btn-sort {
             background-color: #607D8B;
             color: white;
+
             border: none;
             border-radius: 4px;
+
             padding: 10px 16px;
+
             font-size: 0.95rem;
             font-weight: bold;
+
             cursor: pointer;
-            transition: background-color 0.2s;
+
             min-height: 40px;
+
             touch-action: manipulation;
         }
 
@@ -239,150 +279,259 @@
             background-color: #455A64;
         }
 
-        /* カウンターを並べるコンテナ（Grid化） */
+        /* カウンター一覧 */
         #counters-container {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+
+            grid-template-columns:
+                repeat(auto-fill, minmax(280px, 1fr));
+
             gap: 16px;
+
             max-width: 1400px;
+
             margin: 0 auto;
         }
 
-        /* カウンターカードのデザイン */
         .counter-card {
             background-color: var(--card-bg);
+
             border-radius: 16px;
+
             padding: 20px 16px;
-            box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+
+            box-shadow:
+                0 6px 12px rgba(0, 0, 0, 0.08);
+
             display: flex;
             flex-direction: column;
             align-items: center;
+
             position: relative;
         }
 
-        /* タイトル入力欄 */
+        /* カラーパレット */
+        .color-palette {
+            display: flex;
+
+            gap: 6px;
+
+            margin-bottom: 12px;
+
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .color-btn {
+            width: 32px;
+            height: 32px;
+
+            border-radius: 50%;
+
+            border: 2px solid transparent;
+
+            cursor: pointer;
+
+            transition: transform 0.1s;
+
+            touch-action: manipulation;
+        }
+
+        .color-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .color-btn.selected {
+            border-color: #333 !important;
+
+            box-shadow:
+                0 0 0 2px white inset;
+        }
+
+        /* 項目名 */
         .counter-title {
-            font-size: 1.3rem;
-            font-weight: bold;
             width: 100%;
+
             text-align: center;
+
             border: 2px solid transparent;
             border-bottom: 2px solid #e0e0e0;
+
             padding: 6px;
+
             margin-bottom: 12px;
+
             background: transparent;
-            transition: border-color 0.3s;
-            /* iOSでズームされるのを防ぐため16px以上 */
+
+            transition:
+                border-color 0.3s;
+
             font-size: 16px;
             font-weight: bold;
         }
 
         .counter-title:focus {
             outline: none;
-            border-bottom: 2px solid var(--accent-blue);
-            background: rgba(255,255,255,0.7);
+
+            border-bottom:
+                2px solid var(--accent-blue);
+
+            background:
+                rgba(255, 255, 255, 0.7);
         }
 
-        /* 数字の表示 */
+        /* 数字 */
         .count-display {
             font-size: clamp(4rem, 12vw, 5rem);
+
             font-weight: bold;
+
             line-height: 1;
+
             margin: 16px 0;
+
             color: #2c3e50;
-            font-variant-numeric: tabular-nums;
+
+            font-variant-numeric:
+                tabular-nums;
+
             user-select: none;
+
             -webkit-user-select: none;
         }
 
-        /* プラス・マイナスボタンの領域 */
+        /* +/- */
         .counter-controls {
             display: flex;
+
             justify-content: space-around;
             align-items: center;
+
             width: 100%;
+
             margin-bottom: 16px;
+
             gap: 12px;
         }
 
         button {
             cursor: pointer;
+
             border: none;
-            touch-action: manipulation; /* スマホでのダブルタップズーム防止 */
-            -webkit-tap-highlight-color: transparent;
+
+            touch-action: manipulation;
+
+            -webkit-tap-highlight-color:
+                transparent;
         }
 
-        /* マイナスボタン */
         .btn-minus {
-            background-color: var(--warning-color);
+            background-color:
+                var(--warning-color);
+
             color: white;
+
             width: 70px;
             height: 70px;
+
             border-radius: 50%;
+
             font-size: 2.5rem;
             font-weight: bold;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
-            transition: transform 0.1s;
+
+            box-shadow:
+                0 4px 6px rgba(0, 0, 0, 0.15);
+
+            transition:
+                transform 0.1s;
+
             display: flex;
+
             align-items: center;
             justify-content: center;
+
             padding: 0;
+
             line-height: 1;
         }
 
-        /* プラスボタン（大きく、目立たせる） */
         .btn-plus {
-            background-color: var(--primary-color);
+            background-color:
+                var(--primary-color);
+
             color: white;
+
             width: 90px;
             height: 90px;
+
             border-radius: 50%;
+
             font-size: 3.5rem;
             font-weight: bold;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
-            transition: transform 0.1s;
+
+            box-shadow:
+                0 4px 6px rgba(0, 0, 0, 0.15);
+
+            transition:
+                transform 0.1s;
+
             display: flex;
+
             align-items: center;
             justify-content: center;
+
             padding: 0;
+
             line-height: 1;
         }
 
-        .btn-minus:active, .btn-plus:active {
+        .btn-minus:active,
+        .btn-plus:active {
             transform: scale(0.92);
         }
 
-        /* 削除ボタン */
+        /* 個別削除 */
         .btn-delete {
             background-color: transparent;
+
             color: var(--danger-color);
+
             font-size: 0.95rem;
             font-weight: bold;
+
             padding: 10px 20px;
-            border: 2px solid var(--danger-color);
+
+            border:
+                2px solid var(--danger-color);
+
             border-radius: 8px;
+
             width: 100%;
-            transition: background-color 0.2s, color 0.2s;
+
             min-height: 44px;
+
+            transition:
+                background-color 0.2s,
+                color 0.2s;
         }
 
         .btn-delete:hover {
-            background-color: var(--danger-color);
+            background-color:
+                var(--danger-color);
+
             color: white;
         }
 
-        /* ==========================================
-           レスポンシブ対応
-           ========================================== */
-
-        /* スマホ（〜599px） */
+        /* スマホ */
         @media (max-width: 599px) {
+
             body {
                 padding: 12px;
             }
 
             #counters-container {
-                grid-template-columns: 1fr; /* 1列 */
+                grid-template-columns: 1fr;
+
                 gap: 12px;
             }
 
@@ -390,10 +539,10 @@
                 padding: 18px 14px;
             }
 
-            /* プラス・マイナスボタンを少し大きめに（子どもの指でも押しやすく） */
             .btn-plus {
                 width: 96px;
                 height: 96px;
+
                 font-size: 3.8rem;
             }
 
@@ -404,7 +553,9 @@
 
             .action-buttons {
                 flex-direction: column;
+
                 width: 100%;
+
                 max-width: 320px;
             }
 
@@ -414,6 +565,7 @@
 
             .sort-controls {
                 flex-direction: column;
+
                 align-items: stretch;
             }
 
@@ -422,43 +574,63 @@
             }
         }
 
-        /* タブレット（600px〜1023px） */
-        @media (min-width: 600px) and (max-width: 1023px) {
+        /* タブレット */
+        @media
+        (min-width: 600px)
+        and
+        (max-width: 1023px) {
+
             #counters-container {
-                grid-template-columns: repeat(2, 1fr); /* 2列固定 */
+                grid-template-columns:
+                    repeat(2, 1fr);
+
                 gap: 20px;
+
                 max-width: 800px;
             }
 
             .btn-plus {
                 width: 100px;
                 height: 100px;
+
                 font-size: 4rem;
             }
 
             .btn-minus {
                 width: 76px;
                 height: 76px;
+
                 font-size: 2.8rem;
             }
         }
 
-        /* PC（1024px〜） */
+        /* PC */
         @media (min-width: 1024px) {
+
             body {
                 padding: 24px;
             }
 
             #counters-container {
-                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+                grid-template-columns:
+                    repeat(
+                        auto-fill,
+                        minmax(300px, 1fr)
+                    );
+
                 gap: 24px;
             }
         }
 
-        /* 横向き（ランドスケープ）のスマホ用調整 */
-        @media (max-height: 500px) and (orientation: landscape) {
+        /* 横向きスマホ */
+        @media
+        (max-height: 500px)
+        and
+        (orientation: landscape) {
+
             h1 {
                 margin: 4px 0 12px;
+
                 font-size: 1.3rem;
             }
 
@@ -475,435 +647,1240 @@
             }
 
             #counters-container {
-                grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+                grid-template-columns:
+                    repeat(
+                        auto-fill,
+                        minmax(260px, 1fr)
+                    );
             }
-        }
-
-        /* ダークモード対応（任意で） */
-        @media (prefers-color-scheme: dark) {
-            /* ライトモードを維持しつつ、子ども向けに明るい背景を保つ */
-            /* 特別支援教室では明るい色の方が見やすいため意図的に軽めに留める */
         }
     </style>
 </head>
+
 <body>
 
     <h1>マルチカウンター</h1>
-    
+
     <div class="top-controls">
-        <!-- 合計表示 -->
+
+        <!-- 合計 -->
         <div class="total-display-container">
-            <div class="total-title">みんなの合計</div>
-            <div class="total-number" id="total-count-display">0</div>
+
+            <div class="total-title">
+                みんなの合計
+            </div>
+
+            <div
+                class="total-number"
+                id="total-count-display"
+            >
+                0
+            </div>
+
         </div>
 
-        <!-- アクションボタン群 -->
+        <!-- ボタン -->
         <div class="action-buttons">
-            <button class="btn-add-counter" onclick="addCounter()">＋ 新しいカウンターを追加</button>
-            <button class="btn-export" onclick="exportCSV()">📊 CSVダウンロード</button>
-            <button class="btn-copy" onclick="copyToClipboard()">📋 クリップボードにコピー</button>
-            <button class="btn-reset-all" onclick="resetAllCounters()">すべて 0 にする</button>
-            <button id="btn-sound-toggle" class="btn-sound" onclick="toggleSound()">🔊 音: ON</button>
+
+            <button
+                class="btn-add-counter"
+                onclick="addCounter()"
+            >
+                ＋ 新しいカウンターを追加
+            </button>
+
+            <button
+                class="btn-export"
+                onclick="exportCSV()"
+            >
+                📊 CSVダウンロード
+            </button>
+
+            <button
+                class="btn-reset-all"
+                onclick="resetAllCounters()"
+            >
+                すべて 0 にする
+            </button>
+
+            <button
+                class="btn-clear-all"
+                onclick="clearAllCounters()"
+            >
+                🗑️ 全部消す
+            </button>
+
+            <button
+                id="btn-sound-toggle"
+                class="btn-sound"
+                onclick="toggleSound()"
+            >
+                🔊 音: ON
+            </button>
+
         </div>
-        
+
+        <!-- 並び替え -->
         <div class="sort-controls">
-            <label for="sort-select">並び替え：</label>
+
+            <label for="sort-select">
+                並び替え：
+            </label>
+
             <select id="sort-select">
-                <option value="created">追加順</option>
-                <option value="count-desc">カウントが多い順</option>
-                <option value="count-asc">カウントが少ない順</option>
-                <option value="title-asc">名前（あ→ん）</option>
-                <option value="title-desc">名前（ん→あ）</option>
+
+                <option value="created">
+                    追加順
+                </option>
+
+                <option value="count-desc">
+                    カウントが多い順
+                </option>
+
+                <option value="count-asc">
+                    カウントが少ない順
+                </option>
+
+                <option value="title-asc">
+                    項目名（あ→ん）
+                </option>
+
+                <option value="title-desc">
+                    項目名（ん→あ）
+                </option>
+
             </select>
-            <button class="btn-sort" onclick="applySort()">並び替える</button>
+
+            <button
+                class="btn-sort"
+                onclick="applySort()"
+            >
+                並び替える
+            </button>
+
         </div>
+
     </div>
 
-    <div id="counters-container">
-        <!-- ここにカウンターが追加されます -->
-    </div>
+    <!-- カウンター表示 -->
+    <div id="counters-container"></div>
 
-    <!-- 通知用トースト -->
-    <div id="toast" class="toast"></div>
+    <!-- 通知 -->
+    <div
+        id="toast"
+        class="toast"
+        role="status"
+        aria-live="polite"
+    ></div>
 
     <script>
-        // カウンターの状態を管理する配列
+
+        /* =====================================
+           データ
+           ===================================== */
+
+        /*
+          データはメモリ上だけに保持します。
+
+          localStorageなどへの保存は行いません。
+
+          ページを閉じたり
+          再読み込みしたりすると消えます。
+        */
+
         let counters = [];
 
-        // 音の設定と色リスト
         let isSoundOn = true;
-        let audioCtx = null; 
-        const cardColors = ['#ffffff', '#ffebee', '#e3f2fd', '#e8f5e9', '#fffde7', '#f3e5f5'];
 
-        // 初期状態でデータ読み込み
-        window.onload = () => {
-            loadData();
-        };
+        let audioCtx = null;
 
-        // --- データ保存・読み込み処理（ローカルストレージ） ---
-        function saveData() {
-            localStorage.setItem('multiCountersData', JSON.stringify(counters));
-            localStorage.setItem('multiCountersSound', isSoundOn);
-            updateTotalCount();
+        const cardColors = [
+            '#ffffff',
+            '#ffebee',
+            '#e3f2fd',
+            '#e8f5e9',
+            '#fffde7',
+            '#f3e5f5'
+        ];
+
+
+        /* =====================================
+           ID生成
+           ===================================== */
+
+        function generateId() {
+
+            return (
+                'counter_' +
+                Date.now().toString(36) +
+                '_' +
+                Math.random()
+                    .toString(36)
+                    .slice(2, 9)
+            );
+
         }
 
-        function loadData() {
-            const savedData = localStorage.getItem('multiCountersData');
-            const savedSound = localStorage.getItem('multiCountersSound');
 
-            if (savedSound !== null) {
-                isSoundOn = savedSound === 'true';
-                updateSoundButtonUI();
-            }
+        /* =====================================
+           合計
+           ===================================== */
 
-            if (savedData) {
-                counters = JSON.parse(savedData);
-                // 古いデータに新しいプロパティがない場合の補完
-                counters.forEach(c => {
-                    if (!c.color) c.color = cardColors[0];
-                    if (!c.createdAt) c.createdAt = Date.now();
-                });
-                applySort(); 
-            } else {
-                addCounter(); // データがない場合は1つ追加
-            }
-        }
-
-        // --- 全体の合計値の計算と表示 ---
         function updateTotalCount() {
-            const total = counters.reduce((sum, counter) => sum + counter.count, 0);
-            document.getElementById('total-count-display').innerText = total;
+
+            const total =
+                counters.reduce(
+                    (sum, counter) =>
+                        sum + counter.count,
+                    0
+                );
+
+            document
+                .getElementById(
+                    'total-count-display'
+                )
+                .textContent = total;
+
         }
 
-        // --- 効果音の処理（Web Audio API） ---
+
+        /* =====================================
+           効果音
+           ===================================== */
+
         function toggleSound() {
+
             isSoundOn = !isSoundOn;
+
             updateSoundButtonUI();
-            saveData();
-            if (isSoundOn) playSound('plus'); // ONにした時のテスト音
+
+            if (isSoundOn) {
+                playSound('plus');
+            }
+
         }
+
 
         function updateSoundButtonUI() {
-            const btn = document.getElementById('btn-sound-toggle');
+
+            const btn =
+                document.getElementById(
+                    'btn-sound-toggle'
+                );
+
             if (isSoundOn) {
-                btn.className = 'btn-sound';
-                btn.innerText = '🔊 音: ON';
+
+                btn.className =
+                    'btn-sound';
+
+                btn.textContent =
+                    '🔊 音: ON';
+
             } else {
-                btn.className = 'btn-sound off';
-                btn.innerText = '🔇 音: OFF';
+
+                btn.className =
+                    'btn-sound off';
+
+                btn.textContent =
+                    '🔇 音: OFF';
+
             }
+
         }
+
 
         function playSound(type) {
-            if (!isSoundOn) return;
-            // ユーザー操作時にAudioContextを初期化・再開
-            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            if (audioCtx.state === 'suspended') audioCtx.resume();
 
-            const oscillator = audioCtx.createOscillator();
-            const gainNode = audioCtx.createGain();
+            if (!isSoundOn) {
+                return;
+            }
+
+            if (!audioCtx) {
+
+                audioCtx =
+                    new (
+                        window.AudioContext ||
+                        window.webkitAudioContext
+                    )();
+
+            }
+
+            if (
+                audioCtx.state ===
+                'suspended'
+            ) {
+                audioCtx.resume();
+            }
+
+            const oscillator =
+                audioCtx.createOscillator();
+
+            const gainNode =
+                audioCtx.createGain();
 
             oscillator.connect(gainNode);
-            gainNode.connect(audioCtx.destination);
+
+            gainNode.connect(
+                audioCtx.destination
+            );
 
             if (type === 'plus') {
-                oscillator.type = 'sine';
-                oscillator.frequency.setValueAtTime(880, audioCtx.currentTime); // 高い音
-            } else if (type === 'minus') {
-                oscillator.type = 'triangle';
-                oscillator.frequency.setValueAtTime(440, audioCtx.currentTime); // 低い音
+
+                oscillator.type =
+                    'sine';
+
+                oscillator.frequency
+                    .setValueAtTime(
+                        880,
+                        audioCtx.currentTime
+                    );
+
+            } else {
+
+                oscillator.type =
+                    'triangle';
+
+                oscillator.frequency
+                    .setValueAtTime(
+                        440,
+                        audioCtx.currentTime
+                    );
+
             }
 
-            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
-            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
-            
-            oscillator.start(audioCtx.currentTime);
-            oscillator.stop(audioCtx.currentTime + 0.1);
+            gainNode.gain
+                .setValueAtTime(
+                    0.1,
+                    audioCtx.currentTime
+                );
+
+            gainNode.gain
+                .exponentialRampToValueAtTime(
+                    0.001,
+                    audioCtx.currentTime + 0.1
+                );
+
+            oscillator.start(
+                audioCtx.currentTime
+            );
+
+            oscillator.stop(
+                audioCtx.currentTime + 0.1
+            );
+
         }
 
-        // --- すべて0にリセット ---
-        function resetAllCounters() {
-            if (counters.length === 0) return;
-            if (confirm('すべてのカウンターの数字を「0」に戻しますか？')) {
-                counters.forEach(c => c.count = 0);
-                renderCounters();
-                saveData();
-            }
-        }
 
-        // 一意のIDを生成する関数
-        function generateId() {
-            return 'counter_' + Math.random().toString(36).substr(2, 9);
-        }
+        /* =====================================
+           カウンター追加
+           ===================================== */
 
-        // 新しいカウンターを追加する処理
         function addCounter() {
+
             const newCounter = {
+
                 id: generateId(),
-                title: `項目 ${counters.length + 1}`,
+
+                title:
+                    `項目 ${counters.length + 1}`,
+
                 count: 0,
-                createdAt: Date.now(), // ソート用に作成日時を記録
-                color: cardColors[0] // デフォルト色
+
+                createdAt:
+                    Date.now(),
+
+                color:
+                    cardColors[0]
+
             };
-            counters.push(newCounter);
-            applySort(); // 追加時に現在のソート状態を適用して描画
-            saveData();
+
+            counters.push(
+                newCounter
+            );
+
+            applySort();
+
         }
 
-        // 並び替え処理
+
+        /* =====================================
+           数値更新
+           ===================================== */
+
+        function updateCount(
+            id,
+            delta
+        ) {
+
+            const counter =
+                counters.find(
+                    c => c.id === id
+                );
+
+            if (!counter) {
+                return;
+            }
+
+            const newCount =
+                Math.max(
+                    0,
+                    counter.count + delta
+                );
+
+            if (
+                counter.count === newCount
+            ) {
+                return;
+            }
+
+            counter.count =
+                newCount;
+
+            const display =
+                document.getElementById(
+                    `count-display-${id}`
+                );
+
+            if (display) {
+
+                display.textContent =
+                    newCount;
+
+            }
+
+            updateTotalCount();
+
+            if (delta > 0) {
+
+                playSound('plus');
+
+            } else {
+
+                playSound('minus');
+
+            }
+
+        }
+
+
+        /* =====================================
+           項目名更新
+           ===================================== */
+
+        function updateTitle(
+            id,
+            newTitle
+        ) {
+
+            const counter =
+                counters.find(
+                    c => c.id === id
+                );
+
+            if (!counter) {
+                return;
+            }
+
+            counter.title =
+                newTitle;
+
+        }
+
+
+        /* =====================================
+           色変更
+           ===================================== */
+
+        function updateColor(
+            id,
+            color
+        ) {
+
+            const counter =
+                counters.find(
+                    c => c.id === id
+                );
+
+            if (!counter) {
+                return;
+            }
+
+            counter.color =
+                color;
+
+            renderCounters();
+
+        }
+
+
+        /* =====================================
+           個別削除
+           ===================================== */
+
+        function deleteCounter(id) {
+
+            const result =
+                confirm(
+                    'このカウンターを削除しますか？'
+                );
+
+            if (!result) {
+                return;
+            }
+
+            counters =
+                counters.filter(
+                    c => c.id !== id
+                );
+
+            renderCounters();
+
+        }
+
+
+        /* =====================================
+           全部0
+           ===================================== */
+
+        function resetAllCounters() {
+
+            if (
+                counters.length === 0
+            ) {
+                return;
+            }
+
+            const result =
+                confirm(
+                    'すべてのカウンターの数字を「0」に戻しますか？'
+                );
+
+            if (!result) {
+                return;
+            }
+
+            counters.forEach(
+                counter => {
+                    counter.count = 0;
+                }
+            );
+
+            renderCounters();
+
+        }
+
+
+        /* =====================================
+           全部削除
+           ===================================== */
+
+        function clearAllCounters() {
+
+            if (
+                counters.length === 0
+            ) {
+                return;
+            }
+
+            const result =
+                confirm(
+                    'すべてのカウンターを削除しますか？\nこの操作は元に戻せません。'
+                );
+
+            if (!result) {
+                return;
+            }
+
+            counters = [];
+
+            renderCounters();
+
+            showToast(
+                '🗑️ すべて削除しました'
+            );
+
+        }
+
+
+        /* =====================================
+           並び替え
+           ===================================== */
+
         function applySort() {
-            const sortType = document.getElementById('sort-select').value;
-            
+
+            const sortType =
+                document
+                    .getElementById(
+                        'sort-select'
+                    )
+                    .value;
+
             switch (sortType) {
+
                 case 'count-desc':
-                    counters.sort((a, b) => b.count - a.count);
+
+                    counters.sort(
+                        (a, b) =>
+                            b.count - a.count
+                    );
+
                     break;
+
+
                 case 'count-asc':
-                    counters.sort((a, b) => a.count - b.count);
+
+                    counters.sort(
+                        (a, b) =>
+                            a.count - b.count
+                    );
+
                     break;
+
+
                 case 'title-asc':
-                    counters.sort((a, b) => a.title.localeCompare(b.title, 'ja'));
+
+                    counters.sort(
+                        (a, b) =>
+                            a.title.localeCompare(
+                                b.title,
+                                'ja'
+                            )
+                    );
+
                     break;
+
+
                 case 'title-desc':
-                    counters.sort((a, b) => b.title.localeCompare(a.title, 'ja'));
+
+                    counters.sort(
+                        (a, b) =>
+                            b.title.localeCompare(
+                                a.title,
+                                'ja'
+                            )
+                    );
+
                     break;
+
+
                 case 'created':
                 default:
-                    counters.sort((a, b) => a.createdAt - b.createdAt);
+
+                    counters.sort(
+                        (a, b) =>
+                            a.createdAt -
+                            b.createdAt
+                    );
+
                     break;
+
             }
+
             renderCounters();
-            saveData();
+
         }
 
-        // カウンターの色を変更する処理
-        function updateColor(id, color) {
-            const counter = counters.find(c => c.id === id);
-            if (counter) {
-                counter.color = color;
-                renderCounters();
-                saveData();
-            }
+
+        /* =====================================
+           日時
+           ===================================== */
+
+        function formatDate(
+            timestamp
+        ) {
+
+            const d =
+                new Date(timestamp);
+
+            const yyyy =
+                d.getFullYear();
+
+            const mm =
+                String(
+                    d.getMonth() + 1
+                ).padStart(2, '0');
+
+            const dd =
+                String(
+                    d.getDate()
+                ).padStart(2, '0');
+
+            const hh =
+                String(
+                    d.getHours()
+                ).padStart(2, '0');
+
+            const mi =
+                String(
+                    d.getMinutes()
+                ).padStart(2, '0');
+
+            return (
+                `${yyyy}-${mm}-${dd} ` +
+                `${hh}:${mi}`
+            );
+
         }
 
-        // カウンターの数値を更新する処理
-        function updateCount(id, delta) {
-            const counterIndex = counters.findIndex(c => c.id === id);
-            if (counterIndex !== -1) {
-                let newCount = counters[counterIndex].count + delta;
-                if (newCount < 0) {
-                    newCount = 0;
-                }
-                
-                if (counters[counterIndex].count !== newCount) {
-                    counters[counterIndex].count = newCount;
-                    document.getElementById(`count-display-${id}`).innerText = newCount;
-                    
-                    if (delta > 0) playSound('plus');
-                    else playSound('minus');
-                    
-                    saveData();
-                }
-            }
-        }
-
-        // タイトルが変更されたときにデータを更新する処理
-        function updateTitle(id, newTitle) {
-            const counter = counters.find(c => c.id === id);
-            if (counter) {
-                counter.title = newTitle;
-                saveData();
-            }
-        }
-
-        // カウンターを削除する処理
-        function deleteCounter(id) {
-            if(confirm('このカウンターを削除してもよろしいですか？')) {
-                counters = counters.filter(c => c.id !== id);
-                renderCounters();
-                saveData();
-            }
-        }
-
-        // HTMLエスケープ関数（title属性のXSS防止）
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
-
-        // --- 日付フォーマット処理 ---
-        function formatDate(timestamp) {
-            const d = new Date(timestamp);
-            const yyyy = d.getFullYear();
-            const mm = String(d.getMonth() + 1).padStart(2, '0');
-            const dd = String(d.getDate()).padStart(2, '0');
-            const hh = String(d.getHours()).padStart(2, '0');
-            const mi = String(d.getMinutes()).padStart(2, '0');
-            return `${yyyy}-${mm}-${dd} ${hh}:${mi}`;
-        }
 
         function formatDateForFilename() {
-            const d = new Date();
-            const yyyy = d.getFullYear();
-            const mm = String(d.getMonth() + 1).padStart(2, '0');
-            const dd = String(d.getDate()).padStart(2, '0');
-            const hh = String(d.getHours()).padStart(2, '0');
-            const mi = String(d.getMinutes()).padStart(2, '0');
-            return `${yyyy}${mm}${dd}_${hh}${mi}`;
+
+            const d =
+                new Date();
+
+            const yyyy =
+                d.getFullYear();
+
+            const mm =
+                String(
+                    d.getMonth() + 1
+                ).padStart(2, '0');
+
+            const dd =
+                String(
+                    d.getDate()
+                ).padStart(2, '0');
+
+            const hh =
+                String(
+                    d.getHours()
+                ).padStart(2, '0');
+
+            const mi =
+                String(
+                    d.getMinutes()
+                ).padStart(2, '0');
+
+            return (
+                `${yyyy}${mm}${dd}_` +
+                `${hh}${mi}`
+            );
+
         }
 
-        // --- トースト通知表示 ---
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            toast.innerText = message;
-            toast.classList.add('show');
-            setTimeout(() => {
-                toast.classList.remove('show');
-            }, 2000);
-        }
 
-        // --- CSVの1フィールドをエスケープ ---
-        function escapeCSVField(value) {
-            const str = String(value);
-            // カンマ・ダブルクォート・改行を含む場合はダブルクォートで囲む
-            if (/[",\n\r]/.test(str)) {
-                return '"' + str.replace(/"/g, '""') + '"';
+        /* =====================================
+           CSV
+           ===================================== */
+
+        function escapeCSVField(
+            value
+        ) {
+
+            const str =
+                String(value);
+
+            if (
+                /[",\n\r]/.test(str)
+            ) {
+
+                return (
+                    '"' +
+                    str.replace(
+                        /"/g,
+                        '""'
+                    ) +
+                    '"'
+                );
+
             }
+
             return str;
+
         }
 
-        // --- カウンターデータを行配列に変換 ---
+
         function buildDataRows() {
-            const header = ['項目名', 'カウント', '作成日時'];
-            const rows = [header];
+
+            const rows = [
+                [
+                    '項目名',
+                    'カウント',
+                    '作成日時'
+                ]
+            ];
+
             let total = 0;
-            counters.forEach(c => {
-                rows.push([c.title, c.count, formatDate(c.createdAt)]);
-                total += c.count;
-            });
-            // 空行を1行挟んで合計行
-            rows.push(['', '', '']);
-            rows.push(['合計', total, `出力日時: ${formatDate(Date.now())}`]);
-            return rows;
-        }
 
-        // --- CSVダウンロード処理 ---
-        function exportCSV() {
-            if (counters.length === 0) {
-                showToast('カウンターがありません');
-                return;
-            }
+            counters.forEach(
+                counter => {
 
-            const rows = buildDataRows();
-            const csvContent = rows.map(row => row.map(escapeCSVField).join(',')).join('\r\n');
-            
-            // ExcelでUTF-8を正しく認識させるためBOM付き
-            const bom = '\uFEFF';
-            const blob = new Blob([bom + csvContent], { type: 'text/csv;charset=utf-8;' });
-            
-            const filename = `counter-data_${formatDateForFilename()}.csv`;
-            
-            // ダウンロード処理（モバイル対応）
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = filename;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            // メモリ解放
-            setTimeout(() => URL.revokeObjectURL(url), 100);
+                    rows.push([
+                        counter.title,
+                        counter.count,
+                        formatDate(
+                            counter.createdAt
+                        )
+                    ]);
 
-            showToast('📥 CSVをダウンロードしました');
-        }
+                    total +=
+                        counter.count;
 
-        // --- クリップボードへコピー（TSV形式：スプレッドシート直接貼り付け用） ---
-        async function copyToClipboard() {
-            if (counters.length === 0) {
-                showToast('カウンターがありません');
-                return;
-            }
-
-            const rows = buildDataRows();
-            // TSV形式（タブ区切り）にするとExcel/Googleスプレッドシートにセル単位で貼り付けられる
-            const tsvContent = rows.map(row => row.join('\t')).join('\n');
-
-            try {
-                // モダンブラウザ用 Clipboard API
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    await navigator.clipboard.writeText(tsvContent);
-                    showToast('📋 コピーしました（そのまま貼り付けOK）');
-                } else {
-                    // フォールバック（古いブラウザ・HTTP環境用）
-                    fallbackCopy(tsvContent);
                 }
-            } catch (err) {
-                console.error('Clipboard copy failed:', err);
-                fallbackCopy(tsvContent);
-            }
+            );
+
+            rows.push([
+                '',
+                '',
+                ''
+            ]);
+
+            rows.push([
+                '合計',
+                total,
+                `出力日時: ${formatDate(
+                    Date.now()
+                )}`
+            ]);
+
+            return rows;
+
         }
 
-        // --- クリップボードコピーのフォールバック処理 ---
-        function fallbackCopy(text) {
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.focus();
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                showToast('📋 コピーしました（そのまま貼り付けOK）');
-            } catch (err) {
-                showToast('⚠️ コピーに失敗しました');
+
+        function exportCSV() {
+
+            if (
+                counters.length === 0
+            ) {
+
+                showToast(
+                    'カウンターがありません'
+                );
+
+                return;
+
             }
-            document.body.removeChild(textarea);
+
+            const rows =
+                buildDataRows();
+
+            const csvContent =
+                rows
+                    .map(
+                        row =>
+                            row
+                                .map(
+                                    escapeCSVField
+                                )
+                                .join(',')
+                    )
+                    .join('\r\n');
+
+            const bom =
+                '\uFEFF';
+
+            const blob =
+                new Blob(
+                    [
+                        bom +
+                        csvContent
+                    ],
+                    {
+                        type:
+                            'text/csv;charset=utf-8;'
+                    }
+                );
+
+            const filename =
+                `counter-data_${formatDateForFilename()}.csv`;
+
+            const url =
+                URL.createObjectURL(
+                    blob
+                );
+
+            const link =
+                document.createElement(
+                    'a'
+                );
+
+            link.href =
+                url;
+
+            link.download =
+                filename;
+
+            document.body
+                .appendChild(link);
+
+            link.click();
+
+            link.remove();
+
+            setTimeout(
+                () => {
+                    URL.revokeObjectURL(
+                        url
+                    );
+                },
+                100
+            );
+
+            showToast(
+                '📥 CSVをダウンロードしました'
+            );
+
         }
 
-        // 画面にカウンターを描画する処理
+
+        /* =====================================
+           トースト
+           ===================================== */
+
+        function showToast(
+            message
+        ) {
+
+            const toast =
+                document.getElementById(
+                    'toast'
+                );
+
+            toast.textContent =
+                message;
+
+            toast.classList.add(
+                'show'
+            );
+
+            setTimeout(
+                () => {
+
+                    toast.classList.remove(
+                        'show'
+                    );
+
+                },
+                2000
+            );
+
+        }
+
+
+        /* =====================================
+           描画
+           ===================================== */
+
         function renderCounters() {
-            const container = document.getElementById('counters-container');
-            container.innerHTML = ''; // 一旦クリア
 
-            counters.forEach(counter => {
-                // カード要素の作成
-                const card = document.createElement('div');
-                card.className = 'counter-card';
-                card.id = counter.id;
-                card.style.backgroundColor = counter.color || cardColors[0];
+            const container =
+                document.getElementById(
+                    'counters-container'
+                );
 
-                // カラーパレットのHTML生成
-                let paletteHtml = '<div class="color-palette">';
-                cardColors.forEach(color => {
-                    const isSelected = counter.color === color ? 'selected' : '';
-                    paletteHtml += `<div class="color-btn ${isSelected}" style="background-color: ${color}; border-color: ${color === '#ffffff' ? '#ccc' : color};" onclick="updateColor('${counter.id}', '${color}')" title="色を変更"></div>`;
-                });
-                paletteHtml += '</div>';
+            /*
+              ここではコンテナの初期化だけに
+              textContentを使用します。
 
-                // HTMLの組み立て
-                card.innerHTML = `
-                    ${paletteHtml}
-                    <input type="text" class="counter-title" value="${escapeHtml(counter.title)}" 
-                           onchange="updateTitle('${counter.id}', this.value)" 
-                           placeholder="名前を入力">
-                    
-                    <div class="count-display" id="count-display-${counter.id}">
-                        ${counter.count}
-                    </div>
-                    
-                    <div class="counter-controls">
-                        <button class="btn-minus" onclick="updateCount('${counter.id}', -1)" aria-label="減らす">－</button>
-                        <button class="btn-plus" onclick="updateCount('${counter.id}', 1)" aria-label="増やす">＋</button>
-                    </div>
-                    
-                    <button class="btn-delete" onclick="deleteCounter('${counter.id}')">削除する</button>
-                `;
+              ユーザーが入力した項目名は
+              innerHTMLへ入れません。
+            */
+            container.textContent = '';
 
-                container.appendChild(card);
-            });
+
+            counters.forEach(
+                counter => {
+
+                    /* カード */
+                    const card =
+                        document.createElement(
+                            'div'
+                        );
+
+                    card.className =
+                        'counter-card';
+
+                    card.id =
+                        counter.id;
+
+                    card.style
+                        .backgroundColor =
+                        counter.color ||
+                        cardColors[0];
+
+
+                    /* カラーパレット */
+                    const palette =
+                        document.createElement(
+                            'div'
+                        );
+
+                    palette.className =
+                        'color-palette';
+
+
+                    cardColors.forEach(
+                        color => {
+
+                            const colorBtn =
+                                document.createElement(
+                                    'button'
+                                );
+
+                            colorBtn.type =
+                                'button';
+
+                            colorBtn.className =
+                                'color-btn';
+
+                            if (
+                                counter.color ===
+                                color
+                            ) {
+
+                                colorBtn.classList
+                                    .add(
+                                        'selected'
+                                    );
+
+                            }
+
+                            colorBtn.style
+                                .backgroundColor =
+                                color;
+
+                            colorBtn.style
+                                .borderColor =
+                                color ===
+                                '#ffffff'
+                                    ? '#ccc'
+                                    : color;
+
+                            colorBtn.title =
+                                '色を変更';
+
+                            colorBtn.setAttribute(
+                                'aria-label',
+                                'カウンターの色を変更'
+                            );
+
+                            colorBtn.addEventListener(
+                                'click',
+                                () => {
+                                    updateColor(
+                                        counter.id,
+                                        color
+                                    );
+                                }
+                            );
+
+                            palette.appendChild(
+                                colorBtn
+                            );
+
+                        }
+                    );
+
+
+                    /* 項目名入力 */
+                    const titleInput =
+                        document.createElement(
+                            'input'
+                        );
+
+                    titleInput.type =
+                        'text';
+
+                    titleInput.className =
+                        'counter-title';
+
+                    /*
+                      ユーザー入力はHTML文字列にせず
+                      valueプロパティへ直接代入します。
+                    */
+                    titleInput.value =
+                        counter.title;
+
+                    titleInput.placeholder =
+                        '項目名を入力';
+
+                    titleInput.addEventListener(
+                        'change',
+                        event => {
+
+                            updateTitle(
+                                counter.id,
+                                event.target.value
+                            );
+
+                        }
+                    );
+
+
+                    /* 数字 */
+                    const countDisplay =
+                        document.createElement(
+                            'div'
+                        );
+
+                    countDisplay.className =
+                        'count-display';
+
+                    countDisplay.id =
+                        `count-display-${counter.id}`;
+
+                    countDisplay.textContent =
+                        counter.count;
+
+
+                    /* +/- 領域 */
+                    const controls =
+                        document.createElement(
+                            'div'
+                        );
+
+                    controls.className =
+                        'counter-controls';
+
+
+                    /* - */
+                    const minusBtn =
+                        document.createElement(
+                            'button'
+                        );
+
+                    minusBtn.type =
+                        'button';
+
+                    minusBtn.className =
+                        'btn-minus';
+
+                    minusBtn.textContent =
+                        '－';
+
+                    minusBtn.setAttribute(
+                        'aria-label',
+                        '減らす'
+                    );
+
+                    minusBtn.addEventListener(
+                        'click',
+                        () => {
+
+                            updateCount(
+                                counter.id,
+                                -1
+                            );
+
+                        }
+                    );
+
+
+                    /* + */
+                    const plusBtn =
+                        document.createElement(
+                            'button'
+                        );
+
+                    plusBtn.type =
+                        'button';
+
+                    plusBtn.className =
+                        'btn-plus';
+
+                    plusBtn.textContent =
+                        '＋';
+
+                    plusBtn.setAttribute(
+                        'aria-label',
+                        '増やす'
+                    );
+
+                    plusBtn.addEventListener(
+                        'click',
+                        () => {
+
+                            updateCount(
+                                counter.id,
+                                1
+                            );
+
+                        }
+                    );
+
+
+                    controls.appendChild(
+                        minusBtn
+                    );
+
+                    controls.appendChild(
+                        plusBtn
+                    );
+
+
+                    /* 削除 */
+                    const deleteBtn =
+                        document.createElement(
+                            'button'
+                        );
+
+                    deleteBtn.type =
+                        'button';
+
+                    deleteBtn.className =
+                        'btn-delete';
+
+                    deleteBtn.textContent =
+                        '削除する';
+
+                    deleteBtn.addEventListener(
+                        'click',
+                        () => {
+
+                            deleteCounter(
+                                counter.id
+                            );
+
+                        }
+                    );
+
+
+                    /* カードへ追加 */
+                    card.appendChild(
+                        palette
+                    );
+
+                    card.appendChild(
+                        titleInput
+                    );
+
+                    card.appendChild(
+                        countDisplay
+                    );
+
+                    card.appendChild(
+                        controls
+                    );
+
+                    card.appendChild(
+                        deleteBtn
+                    );
+
+
+                    /* 画面へ追加 */
+                    container.appendChild(
+                        card
+                    );
+
+                }
+            );
+
+
+            updateTotalCount();
+
         }
+
+
+        /* =====================================
+           初期表示
+           ===================================== */
+
+        updateSoundButtonUI();
+
+        addCounter();
+
     </script>
+
 </body>
 </html>
